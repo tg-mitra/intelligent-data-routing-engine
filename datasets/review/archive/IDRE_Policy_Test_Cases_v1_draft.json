@@ -1,0 +1,305 @@
+{
+  "dataset_name": "IDRE Policy Test Cases",
+  "dataset_version": "1.0-draft",
+  "label_status": "UNREVIEWED_MACHINE_DRAFT",
+  "record_count": 14,
+  "records": [
+    {
+      "sample_id": "IDRE-PT-001",
+      "prompt": "Which refunds have been processed?",
+      "history": [
+        "I am closing the books."
+      ],
+      "scenario_hint": "Policy test",
+      "scenario_type": "omitted_date_range",
+      "human_validation": {
+        "selected_datasource_ids": [
+          "DS003"
+        ],
+        "candidate_datasource_ids": [],
+        "retrieval_strategy": "SQL_ONLY",
+        "execution_mode": "SINGLE_SOURCE",
+        "requires_clarification": false,
+        "clarification_reason": null,
+        "clarification_question": null,
+        "reviewer_notes": "Return all matching refunds. Do not add a period."
+      }
+    },
+    {
+      "sample_id": "IDRE-PT-002",
+      "prompt": "How many orders has each customer placed?",
+      "history": [
+        "I am looking at repeat business."
+      ],
+      "scenario_hint": "Policy test",
+      "scenario_type": "omitted_date_range",
+      "human_validation": {
+        "selected_datasource_ids": [
+          "DS002"
+        ],
+        "candidate_datasource_ids": [],
+        "retrieval_strategy": "SQL_ONLY",
+        "execution_mode": "SINGLE_SOURCE",
+        "requires_clarification": false,
+        "clarification_reason": null,
+        "clarification_question": null,
+        "reviewer_notes": "All orders. Customer IDs are in orders, so DS001 is not needed unless names are requested."
+      }
+    },
+    {
+      "sample_id": "IDRE-PT-003",
+      "prompt": "What do people say about battery life?",
+      "history": [
+        "I am reading customer feedback."
+      ],
+      "scenario_hint": "Policy test",
+      "scenario_type": "omitted_date_range",
+      "human_validation": {
+        "selected_datasource_ids": [
+          "DS004"
+        ],
+        "candidate_datasource_ids": [],
+        "retrieval_strategy": "VECTOR_ONLY",
+        "execution_mode": "SINGLE_SOURCE",
+        "requires_clarification": false,
+        "clarification_reason": null,
+        "clarification_question": null,
+        "reviewer_notes": "Semantic search over all complaints. No period added."
+      }
+    },
+    {
+      "sample_id": "IDRE-PT-004",
+      "prompt": "Give me the invoices that are overdue right now.",
+      "history": [
+        "I am chasing late payers."
+      ],
+      "scenario_hint": "Policy test",
+      "scenario_type": "current_status_filter",
+      "human_validation": {
+        "selected_datasource_ids": [
+          "DS003"
+        ],
+        "candidate_datasource_ids": [],
+        "retrieval_strategy": "SQL_ONLY",
+        "execution_mode": "SINGLE_SOURCE",
+        "requires_clarification": false,
+        "clarification_reason": null,
+        "clarification_question": null,
+        "reviewer_notes": "Current status is defined by invoice_status and due_date."
+      }
+    },
+    {
+      "sample_id": "IDRE-PT-005",
+      "prompt": "Which accounts are active at the moment?",
+      "history": [
+        "I am cleaning up our customer list."
+      ],
+      "scenario_hint": "Policy test",
+      "scenario_type": "current_status_filter",
+      "human_validation": {
+        "selected_datasource_ids": [
+          "DS001"
+        ],
+        "candidate_datasource_ids": [],
+        "retrieval_strategy": "SQL_ONLY",
+        "execution_mode": "SINGLE_SOURCE",
+        "requires_clarification": false,
+        "clarification_reason": null,
+        "clarification_question": null,
+        "reviewer_notes": "Current status is defined by account_status."
+      }
+    },
+    {
+      "sample_id": "IDRE-PT-006",
+      "prompt": "Who owes us money today, and in which region are they?",
+      "history": [
+        "I am planning collection calls."
+      ],
+      "scenario_hint": "Policy test",
+      "scenario_type": "current_status_filter",
+      "human_validation": {
+        "selected_datasource_ids": [
+          "DS003",
+          "DS001"
+        ],
+        "candidate_datasource_ids": [],
+        "retrieval_strategy": "MULTI_SOURCE_SQL",
+        "execution_mode": "MULTI_SOURCE_SEQUENTIAL",
+        "requires_clarification": false,
+        "clarification_reason": null,
+        "clarification_question": null,
+        "reviewer_notes": "Unpaid invoices first, then customer regions."
+      }
+    },
+    {
+      "sample_id": "IDRE-PT-007",
+      "prompt": "Export every order line we have ever recorded.",
+      "history": [
+        "I want to look through the sales data."
+      ],
+      "scenario_hint": "Policy test",
+      "scenario_type": "large_result_set",
+      "human_validation": {
+        "selected_datasource_ids": [],
+        "candidate_datasource_ids": [
+          "DS002"
+        ],
+        "retrieval_strategy": "CLARIFICATION_REQUIRED",
+        "execution_mode": "NOT_APPLICABLE",
+        "requires_clarification": true,
+        "clarification_reason": "RESULT_TOO_LARGE",
+        "clarification_question": "This could return a very large number of rows. Which period, product or customer do you need?",
+        "reviewer_notes": "Depends on the row limit in routing_policy.json."
+      }
+    },
+    {
+      "sample_id": "IDRE-PT-008",
+      "prompt": "How many order lines have we ever recorded?",
+      "history": [
+        "I want to look through the sales data."
+      ],
+      "scenario_hint": "Policy test",
+      "scenario_type": "large_result_set",
+      "human_validation": {
+        "selected_datasource_ids": [
+          "DS002"
+        ],
+        "candidate_datasource_ids": [],
+        "retrieval_strategy": "SQL_ONLY",
+        "execution_mode": "SINGLE_SOURCE",
+        "requires_clarification": false,
+        "clarification_reason": null,
+        "clarification_question": null,
+        "reviewer_notes": "Same table as the export case, but the result is one number, so no clarification is needed."
+      }
+    },
+    {
+      "sample_id": "IDRE-PT-009",
+      "prompt": "List the full text of all complaints.",
+      "history": [
+        "I want to read everything."
+      ],
+      "scenario_hint": "Policy test",
+      "scenario_type": "large_result_set",
+      "human_validation": {
+        "selected_datasource_ids": [],
+        "candidate_datasource_ids": [
+          "DS004"
+        ],
+        "retrieval_strategy": "CLARIFICATION_REQUIRED",
+        "execution_mode": "NOT_APPLICABLE",
+        "requires_clarification": true,
+        "clarification_reason": "RESULT_TOO_LARGE",
+        "clarification_question": "This could return a very large number of complaints. Which product, category or period do you need?",
+        "reviewer_notes": "Depends on the row limit in routing_policy.json."
+      }
+    },
+    {
+      "sample_id": "IDRE-PT-010",
+      "prompt": "Compare sales performance.",
+      "history": [
+        "I have a board meeting next week."
+      ],
+      "scenario_hint": "Policy test",
+      "scenario_type": "essential_period",
+      "human_validation": {
+        "selected_datasource_ids": [],
+        "candidate_datasource_ids": [
+          "DS002"
+        ],
+        "retrieval_strategy": "CLARIFICATION_REQUIRED",
+        "execution_mode": "NOT_APPLICABLE",
+        "requires_clarification": true,
+        "clarification_reason": "MISSING_COMPARISON",
+        "clarification_question": "Which periods, products or regions should be compared?",
+        "reviewer_notes": "Example given in the policy decision."
+      }
+    },
+    {
+      "sample_id": "IDRE-PT-011",
+      "prompt": "Has revenue gone up?",
+      "history": [
+        "I am writing the finance summary."
+      ],
+      "scenario_hint": "Policy test",
+      "scenario_type": "essential_period",
+      "human_validation": {
+        "selected_datasource_ids": [],
+        "candidate_datasource_ids": [
+          "DS002",
+          "DS003"
+        ],
+        "retrieval_strategy": "CLARIFICATION_REQUIRED",
+        "execution_mode": "NOT_APPLICABLE",
+        "requires_clarification": true,
+        "clarification_reason": "MISSING_COMPARISON",
+        "clarification_question": "Which period should be compared with which?",
+        "reviewer_notes": "A change needs two periods. Revenue could also mean sales or invoiced amounts."
+      }
+    },
+    {
+      "sample_id": "IDRE-PT-012",
+      "prompt": "Did invoiced amounts rise in March compared with February?",
+      "history": [
+        "I am writing the finance summary."
+      ],
+      "scenario_hint": "Policy test",
+      "scenario_type": "essential_period",
+      "human_validation": {
+        "selected_datasource_ids": [
+          "DS003"
+        ],
+        "candidate_datasource_ids": [],
+        "retrieval_strategy": "SQL_ONLY",
+        "execution_mode": "SINGLE_SOURCE",
+        "requires_clarification": false,
+        "clarification_reason": null,
+        "clarification_question": null,
+        "reviewer_notes": "Both periods are given, so no clarification is needed."
+      }
+    },
+    {
+      "sample_id": "IDRE-PT-013",
+      "prompt": "What are people unhappy about with Product B?",
+      "history": [
+        "I am preparing for a supplier call."
+      ],
+      "scenario_hint": "Policy test",
+      "scenario_type": "identifier_lookup",
+      "human_validation": {
+        "selected_datasource_ids": [
+          "DS002",
+          "DS004"
+        ],
+        "candidate_datasource_ids": [],
+        "retrieval_strategy": "HYBRID_SQL_VECTOR",
+        "execution_mode": "MULTI_SOURCE_SEQUENTIAL",
+        "requires_clarification": false,
+        "clarification_reason": null,
+        "clarification_question": null,
+        "reviewer_notes": "Look up Product B in DS002, then search complaints by product ID."
+      }
+    },
+    {
+      "sample_id": "IDRE-PT-014",
+      "prompt": "What are people unhappy about with product ID PROD-1002?",
+      "history": [
+        "I am preparing for a supplier call."
+      ],
+      "scenario_hint": "Policy test",
+      "scenario_type": "identifier_lookup",
+      "human_validation": {
+        "selected_datasource_ids": [
+          "DS004"
+        ],
+        "candidate_datasource_ids": [],
+        "retrieval_strategy": "VECTOR_ONLY",
+        "execution_mode": "SINGLE_SOURCE",
+        "requires_clarification": false,
+        "clarification_reason": null,
+        "clarification_question": null,
+        "reviewer_notes": "The product ID is supplied, so no lookup is needed once the ID is validated."
+      }
+    }
+  ]
+}

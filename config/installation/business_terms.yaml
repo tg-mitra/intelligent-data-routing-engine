@@ -1,0 +1,20 @@
+# Extra search words for registered entities, used only to match prompts to sources.
+# They never create a relationship: "defects" points to complaints, but does not prove that a
+# complaint is linked to a customer or order.
+# Increase the version with every change. Set status to APPROVED after the data owner's review.
+version: "0.1"
+status: PROPOSED
+
+DS001:
+  customers: [buyers, clients, accounts]
+DS002:
+  orders: [sales, sold, purchase, purchases, purchased, bought, order history, repeat, returning]
+  order_items: [units sold, sales amount, sales quantity]
+DS003:
+  invoices: [unpaid, billing, balances, owes, finance records]
+  payments: [collections, payment delays, failed payment]
+DS004:
+  complaints: [complained, issues, customer issues, defects, problems, feedback, unhappy,
+               knowledge base]
+  support_documents: [troubleshooting, guidance, documentation, support documents,
+                      product documents, instructions, product policy]

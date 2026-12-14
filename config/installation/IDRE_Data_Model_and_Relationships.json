@@ -1,0 +1,855 @@
+{
+  "model_name": "IDRE Demonstration Data Model",
+  "version": "2.0",
+  "application_id": "sales_analytics_ai",
+  "identifier_conventions": {
+    "canonical_type": "string",
+    "examples": {
+      "customer_id": "CUST-0001",
+      "product_id": "PROD-1001",
+      "order_id": "ORD-5001",
+      "invoice_id": "INV-7001",
+      "payment_id": "PAY-8001",
+      "refund_id": "REF-9001",
+      "complaint_id": "CMP-3001",
+      "tenant_id": "TENANT-001"
+    },
+    "rule": "Use explicit mapping tables to convert physical IDs to canonical IDs; retain original values."
+  },
+  "datasources": [
+    {
+      "datasource_id": "DS001",
+      "name": "Customer Database",
+      "type": "RDBMS",
+      "engine": "MySQL",
+      "database_name": "customer_db",
+      "entities": [
+        {
+          "name": "customers",
+          "description": "Customer master profiles and account attributes.",
+          "primary_key": [
+            "customer_id"
+          ],
+          "record_type": "table",
+          "columns": [
+            {
+              "name": "customer_id",
+              "physical_type": "VARCHAR(32)",
+              "description": "Stable customer identifier.",
+              "business_terms": [
+                "customer number",
+                "buyer ID"
+              ],
+              "sensitivity": "INTERNAL",
+              "canonical_type": "string"
+            },
+            {
+              "name": "full_name",
+              "physical_type": "VARCHAR(200)",
+              "description": "Customer full name.",
+              "business_terms": [
+                "customer name"
+              ],
+              "sensitivity": "PERSONAL"
+            },
+            {
+              "name": "email",
+              "physical_type": "VARCHAR(255)",
+              "description": "Customer email address.",
+              "business_terms": [
+                "email"
+              ],
+              "sensitivity": "PERSONAL"
+            },
+            {
+              "name": "region",
+              "physical_type": "VARCHAR(100)",
+              "description": "Customer sales region.",
+              "business_terms": [
+                "territory",
+                "location"
+              ],
+              "sensitivity": "INTERNAL"
+            },
+            {
+              "name": "account_status",
+              "physical_type": "VARCHAR(30)",
+              "description": "Current account status.",
+              "business_terms": [
+                "active customer",
+                "account status"
+              ],
+              "sensitivity": "INTERNAL"
+            },
+            {
+              "name": "tenant_id",
+              "physical_type": "VARCHAR(32)",
+              "description": "Owning tenant identifier.",
+              "business_terms": [
+                "tenant"
+              ],
+              "sensitivity": "SECURITY",
+              "canonical_type": "string"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "datasource_id": "DS002",
+      "name": "Sales Database",
+      "type": "RDBMS",
+      "engine": "MySQL",
+      "database_name": "sales_db",
+      "entities": [
+        {
+          "name": "products",
+          "description": "Product catalogue.",
+          "primary_key": [
+            "product_id"
+          ],
+          "record_type": "table",
+          "columns": [
+            {
+              "name": "product_id",
+              "physical_type": "BIGINT",
+              "description": "Product identifier; normalize through explicit mapping.",
+              "business_terms": [
+                "SKU",
+                "item ID"
+              ],
+              "sensitivity": "LOW",
+              "canonical_type": "string"
+            },
+            {
+              "name": "product_name",
+              "physical_type": "VARCHAR(200)",
+              "description": "Product display name.",
+              "business_terms": [
+                "item",
+                "product"
+              ],
+              "sensitivity": "LOW"
+            },
+            {
+              "name": "category",
+              "physical_type": "VARCHAR(100)",
+              "description": "Product category.",
+              "business_terms": [
+                "product group"
+              ],
+              "sensitivity": "LOW"
+            },
+            {
+              "name": "unit_price",
+              "physical_type": "DECIMAL(12,2)",
+              "description": "Current catalogue unit price.",
+              "business_terms": [
+                "list price"
+              ],
+              "sensitivity": "INTERNAL"
+            },
+            {
+              "name": "tenant_id",
+              "physical_type": "VARCHAR(32)",
+              "description": "Owning tenant.",
+              "business_terms": [
+                "tenant"
+              ],
+              "sensitivity": "SECURITY",
+              "canonical_type": "string"
+            }
+          ]
+        },
+        {
+          "name": "orders",
+          "description": "Sales order headers placed by customers.",
+          "primary_key": [
+            "order_id"
+          ],
+          "record_type": "table",
+          "columns": [
+            {
+              "name": "order_id",
+              "physical_type": "VARCHAR(32)",
+              "description": "Unique order identifier.",
+              "business_terms": [
+                "order number"
+              ],
+              "sensitivity": "INTERNAL",
+              "canonical_type": "string"
+            },
+            {
+              "name": "customer_id",
+              "physical_type": "VARCHAR(32)",
+              "description": "Customer who placed order.",
+              "business_terms": [
+                "buyer",
+                "customer"
+              ],
+              "sensitivity": "INTERNAL",
+              "canonical_type": "string"
+            },
+            {
+              "name": "order_date",
+              "physical_type": "DATETIME",
+              "description": "Order creation timestamp.",
+              "business_terms": [
+                "purchase date",
+                "sales date"
+              ],
+              "sensitivity": "LOW"
+            },
+            {
+              "name": "order_status",
+              "physical_type": "VARCHAR(30)",
+              "description": "Order lifecycle status.",
+              "business_terms": [
+                "order state"
+              ],
+              "sensitivity": "INTERNAL"
+            },
+            {
+              "name": "tenant_id",
+              "physical_type": "VARCHAR(32)",
+              "description": "Owning tenant.",
+              "business_terms": [
+                "tenant"
+              ],
+              "sensitivity": "SECURITY",
+              "canonical_type": "string"
+            }
+          ]
+        },
+        {
+          "name": "order_items",
+          "description": "Product-level line items within each order.",
+          "primary_key": [
+            "order_item_id"
+          ],
+          "record_type": "table",
+          "columns": [
+            {
+              "name": "order_item_id",
+              "physical_type": "BIGINT",
+              "description": "Unique order line identifier.",
+              "business_terms": [
+                "line item"
+              ],
+              "sensitivity": "LOW",
+              "canonical_type": "string"
+            },
+            {
+              "name": "order_id",
+              "physical_type": "VARCHAR(32)",
+              "description": "Parent order identifier.",
+              "business_terms": [
+                "order number"
+              ],
+              "sensitivity": "INTERNAL",
+              "canonical_type": "string"
+            },
+            {
+              "name": "product_id",
+              "physical_type": "BIGINT",
+              "description": "Purchased product identifier; normalize explicitly.",
+              "business_terms": [
+                "SKU",
+                "item ID"
+              ],
+              "sensitivity": "LOW",
+              "canonical_type": "string"
+            },
+            {
+              "name": "quantity",
+              "physical_type": "INT",
+              "description": "Quantity purchased.",
+              "business_terms": [
+                "units"
+              ],
+              "sensitivity": "LOW"
+            },
+            {
+              "name": "unit_price",
+              "physical_type": "DECIMAL(12,2)",
+              "description": "Unit price at purchase.",
+              "business_terms": [
+                "purchase price"
+              ],
+              "sensitivity": "INTERNAL"
+            },
+            {
+              "name": "line_amount",
+              "physical_type": "DECIMAL(12,2)",
+              "description": "Extended order-line amount.",
+              "business_terms": [
+                "line total"
+              ],
+              "sensitivity": "CONFIDENTIAL"
+            },
+            {
+              "name": "tenant_id",
+              "physical_type": "VARCHAR(32)",
+              "description": "Owning tenant.",
+              "business_terms": [
+                "tenant"
+              ],
+              "sensitivity": "SECURITY",
+              "canonical_type": "string"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "datasource_id": "DS003",
+      "name": "Finance Database",
+      "type": "RDBMS",
+      "engine": "MySQL",
+      "database_name": "finance_db",
+      "entities": [
+        {
+          "name": "invoices",
+          "description": "Invoices issued for customer orders.",
+          "primary_key": [
+            "invoice_id"
+          ],
+          "record_type": "table",
+          "columns": [
+            {
+              "name": "invoice_id",
+              "physical_type": "VARCHAR(32)",
+              "description": "Unique invoice identifier.",
+              "business_terms": [
+                "bill number"
+              ],
+              "sensitivity": "CONFIDENTIAL",
+              "canonical_type": "string"
+            },
+            {
+              "name": "customer_id",
+              "physical_type": "VARCHAR(32)",
+              "description": "Customer billed.",
+              "business_terms": [
+                "account holder"
+              ],
+              "sensitivity": "INTERNAL",
+              "canonical_type": "string"
+            },
+            {
+              "name": "order_id",
+              "physical_type": "VARCHAR(32)",
+              "description": "Related sales order.",
+              "business_terms": [
+                "order number"
+              ],
+              "sensitivity": "INTERNAL",
+              "canonical_type": "string"
+            },
+            {
+              "name": "invoice_date",
+              "physical_type": "DATE",
+              "description": "Invoice issue date.",
+              "business_terms": [
+                "billing date"
+              ],
+              "sensitivity": "INTERNAL"
+            },
+            {
+              "name": "due_date",
+              "physical_type": "DATE",
+              "description": "Payment due date.",
+              "business_terms": [
+                "payment due"
+              ],
+              "sensitivity": "INTERNAL"
+            },
+            {
+              "name": "invoice_amount",
+              "physical_type": "DECIMAL(12,2)",
+              "description": "Invoice total.",
+              "business_terms": [
+                "bill amount"
+              ],
+              "sensitivity": "CONFIDENTIAL"
+            },
+            {
+              "name": "invoice_status",
+              "physical_type": "VARCHAR(30)",
+              "description": "Invoice status.",
+              "business_terms": [
+                "paid",
+                "overdue",
+                "open"
+              ],
+              "sensitivity": "CONFIDENTIAL"
+            },
+            {
+              "name": "tenant_id",
+              "physical_type": "VARCHAR(32)",
+              "description": "Owning tenant.",
+              "business_terms": [
+                "tenant"
+              ],
+              "sensitivity": "SECURITY",
+              "canonical_type": "string"
+            }
+          ]
+        },
+        {
+          "name": "payments",
+          "description": "Payment transactions against invoices.",
+          "primary_key": [
+            "payment_id"
+          ],
+          "record_type": "table",
+          "columns": [
+            {
+              "name": "payment_id",
+              "physical_type": "VARCHAR(32)",
+              "description": "Unique payment identifier.",
+              "business_terms": [
+                "transaction ID"
+              ],
+              "sensitivity": "CONFIDENTIAL",
+              "canonical_type": "string"
+            },
+            {
+              "name": "invoice_id",
+              "physical_type": "VARCHAR(32)",
+              "description": "Invoice paid or attempted.",
+              "business_terms": [
+                "bill number"
+              ],
+              "sensitivity": "CONFIDENTIAL",
+              "canonical_type": "string"
+            },
+            {
+              "name": "payment_date",
+              "physical_type": "DATETIME",
+              "description": "Payment timestamp.",
+              "business_terms": [
+                "transaction date"
+              ],
+              "sensitivity": "CONFIDENTIAL"
+            },
+            {
+              "name": "payment_amount",
+              "physical_type": "DECIMAL(12,2)",
+              "description": "Payment amount.",
+              "business_terms": [
+                "amount paid"
+              ],
+              "sensitivity": "CONFIDENTIAL"
+            },
+            {
+              "name": "payment_status",
+              "physical_type": "VARCHAR(30)",
+              "description": "Payment outcome.",
+              "business_terms": [
+                "successful payment",
+                "failed payment"
+              ],
+              "sensitivity": "CONFIDENTIAL"
+            },
+            {
+              "name": "tenant_id",
+              "physical_type": "VARCHAR(32)",
+              "description": "Owning tenant.",
+              "business_terms": [
+                "tenant"
+              ],
+              "sensitivity": "SECURITY",
+              "canonical_type": "string"
+            }
+          ]
+        },
+        {
+          "name": "refunds",
+          "description": "Refund transactions linked to payments and optionally orders.",
+          "primary_key": [
+            "refund_id"
+          ],
+          "record_type": "table",
+          "columns": [
+            {
+              "name": "refund_id",
+              "physical_type": "VARCHAR(32)",
+              "description": "Unique refund identifier.",
+              "business_terms": [
+                "refund number"
+              ],
+              "sensitivity": "CONFIDENTIAL",
+              "canonical_type": "string"
+            },
+            {
+              "name": "payment_id",
+              "physical_type": "VARCHAR(32)",
+              "description": "Payment being refunded.",
+              "business_terms": [
+                "transaction ID"
+              ],
+              "sensitivity": "CONFIDENTIAL",
+              "canonical_type": "string"
+            },
+            {
+              "name": "order_id",
+              "physical_type": "VARCHAR(32)",
+              "description": "Related order when verified.",
+              "business_terms": [
+                "order number"
+              ],
+              "sensitivity": "INTERNAL",
+              "canonical_type": "string"
+            },
+            {
+              "name": "refund_date",
+              "physical_type": "DATETIME",
+              "description": "Refund issue timestamp.",
+              "business_terms": [
+                "refund date"
+              ],
+              "sensitivity": "CONFIDENTIAL"
+            },
+            {
+              "name": "refund_amount",
+              "physical_type": "DECIMAL(12,2)",
+              "description": "Refund amount.",
+              "business_terms": [
+                "money returned"
+              ],
+              "sensitivity": "CONFIDENTIAL"
+            },
+            {
+              "name": "refund_status",
+              "physical_type": "VARCHAR(30)",
+              "description": "Refund processing status.",
+              "business_terms": [
+                "refund state"
+              ],
+              "sensitivity": "CONFIDENTIAL"
+            },
+            {
+              "name": "tenant_id",
+              "physical_type": "VARCHAR(32)",
+              "description": "Owning tenant.",
+              "business_terms": [
+                "tenant"
+              ],
+              "sensitivity": "SECURITY",
+              "canonical_type": "string"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "datasource_id": "DS004",
+      "name": "Product Complaints Knowledge Base",
+      "type": "VECTOR_DB",
+      "engine": "Pinecone",
+      "index_name": "product-complaints",
+      "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+      "entities": [
+        {
+          "name": "complaints",
+          "description": "Complaint narratives with structured references when verified by source system.",
+          "primary_key": [
+            "complaint_id"
+          ],
+          "record_type": "document",
+          "fields": [
+            {
+              "name": "complaint_id",
+              "physical_type": "STRING",
+              "description": "Unique complaint identifier.",
+              "business_terms": [],
+              "sensitivity": "INTERNAL",
+              "canonical_type": "string"
+            },
+            {
+              "name": "customer_id",
+              "physical_type": "STRING",
+              "description": "Verified customer reference; nullable only if source cannot establish customer.",
+              "business_terms": [],
+              "sensitivity": "INTERNAL",
+              "canonical_type": "string"
+            },
+            {
+              "name": "product_id",
+              "physical_type": "STRING",
+              "description": "Product reference normalized to canonical ID.",
+              "business_terms": [],
+              "sensitivity": "INTERNAL",
+              "canonical_type": "string"
+            },
+            {
+              "name": "order_id",
+              "physical_type": "STRING",
+              "description": "Verified related order reference when available.",
+              "business_terms": [],
+              "sensitivity": "INTERNAL",
+              "canonical_type": "string"
+            },
+            {
+              "name": "category",
+              "physical_type": "STRING",
+              "description": "Complaint category.",
+              "business_terms": [],
+              "sensitivity": "INTERNAL"
+            },
+            {
+              "name": "complaint_text",
+              "physical_type": "TEXT",
+              "description": "Complaint narrative for semantic retrieval.",
+              "business_terms": [],
+              "sensitivity": "INTERNAL"
+            },
+            {
+              "name": "resolution",
+              "physical_type": "TEXT",
+              "description": "Recorded support resolution, if any.",
+              "business_terms": [],
+              "sensitivity": "INTERNAL"
+            },
+            {
+              "name": "created_date",
+              "physical_type": "DATETIME",
+              "description": "Complaint creation timestamp.",
+              "business_terms": [],
+              "sensitivity": "INTERNAL"
+            },
+            {
+              "name": "tenant_id",
+              "physical_type": "STRING",
+              "description": "Owning tenant; required for isolation.",
+              "business_terms": [],
+              "sensitivity": "INTERNAL",
+              "canonical_type": "string"
+            }
+          ],
+          "filterable_fields": [
+            "customer_id",
+            "product_id",
+            "order_id",
+            "category",
+            "created_date",
+            "tenant_id"
+          ]
+        },
+        {
+          "name": "support_documents",
+          "description": "General product support and troubleshooting documents; not necessarily customer/order-linked.",
+          "primary_key": [
+            "document_id"
+          ],
+          "record_type": "document",
+          "fields": [
+            {
+              "name": "document_id",
+              "physical_type": "STRING",
+              "description": "Unique support document identifier.",
+              "business_terms": [],
+              "sensitivity": "INTERNAL",
+              "canonical_type": "string"
+            },
+            {
+              "name": "product_id",
+              "physical_type": "STRING",
+              "description": "Product identifier when product-specific.",
+              "business_terms": [],
+              "sensitivity": "INTERNAL",
+              "canonical_type": "string"
+            },
+            {
+              "name": "category",
+              "physical_type": "STRING",
+              "description": "Support topic.",
+              "business_terms": [],
+              "sensitivity": "INTERNAL"
+            },
+            {
+              "name": "content",
+              "physical_type": "TEXT",
+              "description": "Support instructions or troubleshooting content.",
+              "business_terms": [],
+              "sensitivity": "INTERNAL"
+            },
+            {
+              "name": "tenant_id",
+              "physical_type": "STRING",
+              "description": "Tenant scope or shared-catalog policy.",
+              "business_terms": [],
+              "sensitivity": "INTERNAL",
+              "canonical_type": "string"
+            }
+          ],
+          "filterable_fields": [
+            "product_id",
+            "category",
+            "tenant_id"
+          ]
+        }
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "from": {
+        "datasource_id": "DS002",
+        "entity": "orders",
+        "field": "customer_id"
+      },
+      "to": {
+        "datasource_id": "DS001",
+        "entity": "customers",
+        "field": "customer_id"
+      },
+      "relationship_type": "CROSS_SOURCE",
+      "description": "Many orders can belong to one customer.",
+      "verified_in_reference_model": true
+    },
+    {
+      "from": {
+        "datasource_id": "DS002",
+        "entity": "order_items",
+        "field": "order_id"
+      },
+      "to": {
+        "datasource_id": "DS002",
+        "entity": "orders",
+        "field": "order_id"
+      },
+      "relationship_type": "SQL",
+      "description": "Order lines belong to an order.",
+      "verified_in_reference_model": true
+    },
+    {
+      "from": {
+        "datasource_id": "DS002",
+        "entity": "order_items",
+        "field": "product_id"
+      },
+      "to": {
+        "datasource_id": "DS002",
+        "entity": "products",
+        "field": "product_id"
+      },
+      "relationship_type": "SQL",
+      "description": "Normalize product IDs before matching.",
+      "verified_in_reference_model": true
+    },
+    {
+      "from": {
+        "datasource_id": "DS003",
+        "entity": "invoices",
+        "field": "customer_id"
+      },
+      "to": {
+        "datasource_id": "DS001",
+        "entity": "customers",
+        "field": "customer_id"
+      },
+      "relationship_type": "CROSS_SOURCE",
+      "description": "Invoice customer reference.",
+      "verified_in_reference_model": true
+    },
+    {
+      "from": {
+        "datasource_id": "DS003",
+        "entity": "invoices",
+        "field": "order_id"
+      },
+      "to": {
+        "datasource_id": "DS002",
+        "entity": "orders",
+        "field": "order_id"
+      },
+      "relationship_type": "CROSS_SOURCE",
+      "description": "Invoice order reference.",
+      "verified_in_reference_model": true
+    },
+    {
+      "from": {
+        "datasource_id": "DS003",
+        "entity": "payments",
+        "field": "invoice_id"
+      },
+      "to": {
+        "datasource_id": "DS003",
+        "entity": "invoices",
+        "field": "invoice_id"
+      },
+      "relationship_type": "SQL",
+      "description": "Payments relate to invoices.",
+      "verified_in_reference_model": true
+    },
+    {
+      "from": {
+        "datasource_id": "DS003",
+        "entity": "refunds",
+        "field": "payment_id"
+      },
+      "to": {
+        "datasource_id": "DS003",
+        "entity": "payments",
+        "field": "payment_id"
+      },
+      "relationship_type": "SQL",
+      "description": "Refunds relate to payments.",
+      "verified_in_reference_model": true
+    },
+    {
+      "from": {
+        "datasource_id": "DS004",
+        "entity": "complaints",
+        "field": "customer_id"
+      },
+      "to": {
+        "datasource_id": "DS001",
+        "entity": "customers",
+        "field": "customer_id"
+      },
+      "relationship_type": "CROSS_SOURCE",
+      "description": "Only verified non-null complaint customer IDs.",
+      "verified_in_reference_model": true
+    },
+    {
+      "from": {
+        "datasource_id": "DS004",
+        "entity": "complaints",
+        "field": "product_id"
+      },
+      "to": {
+        "datasource_id": "DS002",
+        "entity": "products",
+        "field": "product_id"
+      },
+      "relationship_type": "CROSS_SOURCE",
+      "description": "Normalize IDs before matching.",
+      "verified_in_reference_model": true
+    },
+    {
+      "from": {
+        "datasource_id": "DS004",
+        "entity": "complaints",
+        "field": "order_id"
+      },
+      "to": {
+        "datasource_id": "DS002",
+        "entity": "orders",
+        "field": "order_id"
+      },
+      "relationship_type": "CROSS_SOURCE",
+      "description": "Only verified non-null complaint order IDs.",
+      "verified_in_reference_model": true
+    }
+  ],
+  "data_quality_constraints": [
+    "Tenant-scoped records must carry tenant_id or have an explicit shared-data policy.",
+    "Customer-level complaint questions require verified non-null complaints.customer_id.",
+    "Complaint-to-order questions require verified non-null complaints.order_id.",
+    "Product joins require explicit canonical ID mapping; do not infer from names.",
+    "Test uniqueness, null rates and referential integrity before activating relationships."
+  ]
+}

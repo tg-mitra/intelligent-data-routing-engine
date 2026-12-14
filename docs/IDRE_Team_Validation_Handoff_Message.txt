@@ -1,0 +1,150 @@
+Team,
+
+This message replaces the earlier IDRE handoff. It holds the agreed definitions and lists what we need from each of you. The untrained router is built, but model training waits until the actions below are complete.
+
+### What we need from you
+
+| Priority | Owner | Action | Where |
+|---:|---|---|---|
+| 1 | DBA / data owner | Compare the v2 data model with the real MySQL tables and vector index. Send the DDL and a few sample vector records with sensitive values removed. | `config/installation/IDRE_Data_Model_and_Relationships.json` |
+| 2 | DBA / data owner | Fill in verified approximate row counts and the date of each. | `entity_statistics` in `config/installation/datasources.json` |
+| 3 | Business owner | Define and approve "high-value customer". | Section 4 |
+| 4 | Data owner | Review the search terms, the glossary and the fields they map to. | `business_terms.yaml` and `business_glossary.yaml` in `config/installation/` |
+| 5 | Human reviewers | Review the 17 priority 1 cases. | `datasets/review/v2_review_sheet_blind.csv` |
+| 6 | Human reviewers | Review the 79 v1 test cases, then freeze both sets. | `datasets/review/v1_test_review_sheet_blind.csv` |
+
+### Current status
+
+- The v2 data model is a proposed reference schema. It has not been checked against production.
+- The v2 labels are machine drafts (version 2.2). No person has reviewed them, so they are not ground truth.
+- The v1 labels were checked by a person, but under older definitions. Do not reuse them without review.
+- The 500 v2 rows contain 91 distinct cases. The review sheets list each case once.
+
+### 1. Label definitions
+
+Retrieval strategy. Each request has exactly one:
+
+- `SQL_ONLY`: exactly one relational source.
+- `MULTI_SOURCE_SQL`: two or more relational sources, with no vector retrieval.
+- `VECTOR_ONLY`: vector retrieval only.
+- `HYBRID_SQL_VECTOR`: both SQL and vector retrieval are required.
+- `CLARIFICATION_REQUIRED`: the meaning is unclear, so the user must be asked first.
+- `NO_MATCH`: no registered source holds the requested information.
+
+Execution mode:
+
+- `SINGLE_SOURCE`: one source.
+- `MULTI_SOURCE_PARALLEL`: several sources that do not depend on each other.
+- `MULTI_SOURCE_SEQUENTIAL`: at least one step needs the result of another.
+- `NOT_APPLICABLE`: clarification or no match.
+
+Rules that affect labels:
+
+- For clarification, leave `selected_datasource_ids` empty. Put possible sources in `candidate_datasource_ids`, and fill in `clarification_reason` and `clarification_question`.
+- Looking up an ID from a name is a step. Complaints store only `product_id`, so "complaints about Product B" needs a product lookup first and is sequential. If a validated product ID is supplied, no lookup is needed.
+- A missing period or filter is not a reason to ask. "Find unpaid invoices", "Show me the customers" and "Show the complaints" are clear requests. Do not add a date range.
+- Ask when the missing detail changes the meaning. "Compare sales performance" needs to know what to compare.
+- Judge whether the data exists separately from whether a particular user may see it.
+
+### 2. Result size and execution outcome
+
+A broad request is not an unclear one. The plan reports the outcome separately:
+
+| Outcome | When | What the user gets |
+|---|---|---|
+| `READY` | Up to 50 rows, or a total or summary | The full result |
+| `READY_WITH_PAGINATION` | 51 to 500 rows, or size unknown | The first 50 rows, with more pages available |
+| `SCOPE_CONFIRMATION_REQUIRED` | More than 500 rows | A preview of up to 50 rows, and a request to filter or confirm |
+| `CLARIFICATION_REQUIRED` | The meaning is unclear | A question |
+| `NO_MATCH` | No registered source fits | A message saying so |
+
+The limits are defaults. Each application can override them in `config/routing_config.yaml`.
+
+### 3. Row counts
+
+- Enter only figures supplied by the DBA or data owner. Leave `null` until verified. The 12,500 refunds mentioned earlier was an example, not a real count.
+- Include the date in `row_count_last_updated`, and cover every table and vector collection.
+- While a count is `null`, IDRE returns the first page, says the total is unknown and allows more pages. It does not ask for clarification.
+- Counts are planning hints. The host application must apply the user's permissions first, then get the real count and use limits on every query.
+
+### 4. "High-value customer"
+
+This is a business definition and must not be decided by the model. Options to discuss, none of them approved:
+
+| Option | Example rule |
+|---|---|
+| Revenue | Total lifetime purchases above ₹5 lakh |
+| Frequency | More than 20 completed orders |
+| Recency | Purchased within the last 90 days |
+| Combined (RFM) | High recency, frequency and monetary score |
+| Business segment | Marked VIP or Premium by the business |
+
+If there is no company definition, we suggest considering RFM. The business owner must approve the metrics, thresholds, calculation period, and how cancellations and refunds are treated.
+
+Until then, IDRE asks the user what they mean and offers alternatives such as highest lifetime spend or most completed orders. Label these prompts `CLARIFICATION_REQUIRED`.
+
+### 5. Reviewing search terms and the glossary
+
+For each term, please confirm:
+
+- The standard business term and its definition.
+- The synonyms and alternative phrases.
+- The source, table or collection, and fields it refers to.
+- Any meaning that depends on context.
+- Whether it is safe to use for routing, or whether IDRE should ask.
+
+Terms only help IDRE find the right source. They do not prove a relationship. "Defective product" points to complaints, but does not show that a complaint is linked to a customer or an order.
+
+Both files carry a version and a status. Increase the version with each change, and set the status to `APPROVED` once reviewed. Section "Business terms" of the installation configuration lists the terms to check.
+
+### 6. Reviewing labels
+
+Work in this order:
+
+1. The 17 priority 1 cases in the v2 sheet.
+2. The 79 cases in the v1 test sheet.
+3. The remaining v2 cases, priority 2 and then 3.
+
+For each case:
+
+- Read the prompt together with its history, and check it against the data model.
+- Label it yourself before looking at `v2_draft_label_comparison.csv`, which holds the machine drafts.
+- Record the sources, strategy, mode, whether it needs clarification, the expected outcome, and whether the registered schema can answer it.
+- Add your name, the date, the label version, and your reason in `reviewer_notes`.
+- Do not assume a complaint identifies a customer or order unless that field is verified and populated.
+- Do not change prompts or the data model. Record problems in `docs/IDRE_v2_Review_and_Issue_Log.md`.
+
+Take disagreements about meaning, data or relationships to the data owner. Never use the model's output to settle a label.
+
+### 7. Keeping the test set clean
+
+The 17 priority 1 cases and the 79 v1 test cases together form the locked test set of 96 cases.
+
+- Do not use any of them to train or tune the model, or to choose rules, terms or thresholds.
+- After review, freeze the approved labels with the reviewer, date, label version and reason.
+- If any test case is used for training or tuning, it can no longer be used to report scores. Replace it with a new, independent case first.
+- Use the other reviewed cases for training. Keep similar prompts and linked conversations in the same split.
+
+### 8. Before retraining
+
+Do not retrain after each small change. Finish the schema check, definitions, terms and label review first. Then:
+
+1. Update and version the registry, terms and glossary.
+2. Correct the training labels.
+3. Train, or retrain if the changes justify it.
+4. Evaluate on the untouched test set, and on unseen schemas and source configurations.
+5. Record the model, metadata and dataset versions, the scores and the known limitations.
+
+The test set is a prototype check. It does not show that IDRE is ready for production.
+
+### Schema checks still open
+
+1. Tables, columns, types and vector fields match the data model.
+2. Primary keys are unique, and foreign keys resolve within the same tenant. Null rates are measured.
+3. The complaint ingestion process fills in customer and order references.
+4. Product IDs in complaints map to exactly one product in the sales database.
+5. The policy service and the retrieval layer enforce tenant isolation and document filters.
+
+Further reading in `docs/`: the installation configuration (2.1), the specification (1.2), the issue log and the model plan.
+
+Thank you.

@@ -1,0 +1,27 @@
+# Words that have no agreed definition in this application. IDRE asks instead of guessing.
+# Keep an entry until the business owner approves a definition. Definitions are business rules and
+# are never learned by a model. Increase the version with every change.
+version: "0.2"
+status: PROPOSED
+
+undefined_terms:
+  - terms: [high-value]
+    reason: UNDEFINED_METRIC
+    question: >-
+      "High-value" has no agreed definition yet. Do you mean, for example, the highest lifetime
+      spend or the most completed orders?
+  - terms: [best, best-selling]
+    reason: UNDEFINED_METRIC
+    question: How should "best" be measured, for example by units sold or by sales value?
+  - terms: [problematic]
+    reason: UNDEFINED_METRIC
+    question: Should this be ranked by complaints, complaints relative to sales, or refunds?
+  - terms: [lifetime value]
+    reason: UNDEFINED_METRIC
+    question: "How should lifetime value be calculated: total sales, or sales net of refunds?"
+  - terms: [returns]
+    reason: AMBIGUOUS_TERM
+    question: Product returns are not recorded. Should refunds be used instead?
+  - terms: [payment problems]
+    reason: AMBIGUOUS_TERM
+    question: Do you mean failed payments, complaints about payments, or both?

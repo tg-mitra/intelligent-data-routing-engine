@@ -1,0 +1,120 @@
+Team,
+
+Please use the following three v2 deliverables together for IDRE schema review and human validation:
+
+1. **IDRE_Installation_Configuration_v2.md** — installation guidance, source coverage, metadata requirements, security principles and checklist.
+2. **IDRE_Data_Model_and_Relationships.json** — machine-readable entities, fields, data types, relationships, canonical identifiers and data-quality constraints.
+3. **IDRE_Human_Validation_Prompts_500_v2.json** — 500 prompt/history records with revised scenario coverage and blank human-validation fields.
+
+### Reviewer instructions
+- Read each prompt together with its conversation history.
+- Check the request against the v2 data model; do not assume missing tables or fields exist.
+- Independently label selected data sources, retrieval strategy, execution mode and clarification requirement.
+- Use `MULTI_SOURCE_SQL` when multiple relational sources are needed. Use `HYBRID_SQL_VECTOR` only when both SQL and vector retrieval are genuinely required.
+- Use `CLARIFICATION_REQUIRED` when essential scope or entity details are missing.
+- Use `NO_MATCH` when the requested information is not represented in the registered schema.
+- Distinguish data availability from user authorization. A source may exist but still be inaccessible to a particular user.
+- Do not assume complaint records identify customers or orders unless verified, populated `customer_id` or `order_id` fields exist.
+- Do not assume product identifiers match until the canonical mapping has been validated.
+
+### Important schema checks
+1. Compare the reference model with the actual MySQL schemas and vector payload fields.
+2. Validate primary/foreign-key uniqueness, null rates and cross-source referential integrity.
+3. Confirm the complaint ingestion pipeline populates customer/order references where those links are claimed.
+4. Confirm tenant isolation and document-level filters are enforced by the trusted policy service and retrieval layer.
+
+Please record unclear prompts, missing fields, relationship errors, schema mismatches and disagreements in `reviewer_notes` or a separate issue log. Do not silently alter prompts or the data model; propose changes so they can be versioned consistently.
+
+The 500 examples are an initial prototype validation set, not proof of production readiness. Before training, we will review label consistency and split by query family/conversation chain to avoid leakage. We will also test against unseen schemas and source configurations.
+
+
+### Answers to the team's three questions
+
+**1. What does `HYBRID` mean?**
+
+Use the retrieval-strategy definitions in the IDRE specification:
+
+- `SQL_ONLY`: one or more relational sources are queried; no vector retrieval is needed.
+- `VECTOR_ONLY`: vector retrieval is used without relational SQL retrieval.
+- `MULTI_SOURCE_SQL`: two or more relational sources are required, but no vector retrieval is needed.
+- `HYBRID_SQL_VECTOR`: both relational SQL retrieval and vector retrieval are genuinely required to answer the request.
+- `CLARIFICATION_REQUIRED`: the request cannot be routed reliably until the user clarifies an essential detail.
+- `NO_MATCH`: the registered sources do not contain the requested information.
+
+Therefore, `HYBRID` must **not** be used as a synonym for every multi-source query. If any current v2 labels use `HYBRID_SQL_VECTOR` for SQL-only multi-source cases, please correct those labels to `MULTI_SOURCE_SQL` after checking the prompt and conversation history. Do not convert solely based on the number of sources; verify whether vector retrieval is actually needed.
+
+**2. Have all 500 v2 prompts and labels been checked by a person?**
+
+No. The v2 prompt set was generated as a structured draft for review. It has not yet received a complete independent human review, and the prompts must not be treated as human-verified ground truth. The reviewer fields in the v2 JSON are intentionally blank for this reason.
+
+The earlier v1 set was human-validated, but those labels should only be reused where the v1 and v2 prompt/history are equivalent and the schema assumptions and label definitions still apply. Do not transfer labels automatically to changed or newly generated cases.
+
+Please manually review the evaluation/test cases first, including the expected source selection, retrieval strategy, execution mode and clarification decision. Then review the remaining cases and resolve disagreements before using the data for model training or reporting evaluation scores. Treat repeated or templated examples as draft cases that need a diversity and quality check, not as evidence of independent validation.
+
+**3. Are these the actual production table structures?**
+
+No. The v2 data model is a proposed reference/demo schema drafted to make the IDRE design concrete. It is not extracted from or verified against the production databases or vector index.
+
+Please compare it with the actual MySQL DDL, vector collection/index schema and representative records. Confirm table and column names, physical data types, primary/foreign keys, nullability, identifier formats, relationship coverage and available metadata. In particular, validate the complaint-to-customer/order links and the product-ID mapping rather than assuming they are populated or consistent.
+
+If the actual structures differ, send back the DDL/schema export and representative field metadata (with sensitive values removed). We will update and version the installation configuration and data-model JSON against the verified structures before treating them as the implementation contract.
+
+### Recommended review order
+
+1. Verify the actual source schemas and correct the reference data model.
+2. Confirm the strategy-label definitions, especially the distinction between `MULTI_SOURCE_SQL` and `HYBRID_SQL_VECTOR`.
+3. Hand-review the evaluation/test subset and resolve its labels.
+4. Review the remaining prompts, deduplicate or replace low-diversity template cases, and record reviewer decisions.
+5. Only then create train/validation/test splits and use the reviewed labels for model development or evaluation.
+
+Thank you.
+
+
+### Additional answers to the team's four follow-up questions
+
+**1. Does `SQL_ONLY` mean exactly one source?**
+
+Yes. Use mutually exclusive definitions:
+
+- `SQL_ONLY`: exactly one relational data source is required.
+- `MULTI_SOURCE_SQL`: two or more relational data sources are required, with no vector retrieval.
+- `VECTOR_ONLY`: vector retrieval is required without relational SQL retrieval.
+- `HYBRID_SQL_VECTOR`: both relational SQL retrieval and vector retrieval are required.
+- `CLARIFICATION_REQUIRED`: an essential detail is missing and must be clarified before selecting an execution plan.
+- `NO_MATCH`: no registered source is suitable for the requested information.
+
+Do not use `SQL_ONLY` for a query that requires multiple relational sources.
+
+**2. Should clarification rows list sources?**
+
+Keep `selected_datasource_ids` empty whenever `requires_clarification` is true. A source must not be presented as selected before the missing information is resolved.
+
+If useful, record possible sources separately in `candidate_datasource_ids`. These are candidates only, not confirmed selections. Keep the clarification question and reason in their own fields, for example `clarification_question` and `clarification_reason`. If the current prompt JSON does not contain these fields, add them consistently to the schema before validation.
+
+**3. Does looking up a product name count as a step?**
+
+Yes, when the lookup is required to resolve a product name to the product identifier used by the complaints source.
+
+For example:
+1. Look up the product in the relational `products` table using the supplied product name.
+2. Use the resolved product ID to retrieve matching complaint records from the vector index or complaints source.
+
+Represent this as a dependency in the execution plan. The complaint retrieval depends on the product lookup, so the steps are sequential. Do not mark them parallel merely because they access different sources. If the product ID is already supplied and validated, the lookup step is unnecessary.
+
+**4. If a request gives no period or scope, should IDRE ask or use all current data?**
+
+Default to all current matching data the user is authorized to access when the request is otherwise clear and the data has a well-defined current status.
+
+For example, "Find unpaid invoices" should return currently unpaid invoices without inventing a date range. Apply pagination, result limits and the caller's access permissions. Do not silently add an arbitrary period.
+
+Ask for clarification when the missing period or scope materially changes the requested analysis or comparison, when the requested metric cannot be interpreted without it, or when the potential result set is too large to return usefully. For example, "Compare sales performance" may require clarification about the comparison period or dimensions.
+
+Treat this as a configurable application/business policy. It must not be inferred or changed by the ML routing model. The application may override the default for domains where an unbounded query is not appropriate.
+
+### Required validation implications
+
+- Make the retrieval-strategy labels mutually exclusive using the definitions above.
+- For clarification cases, leave `selected_datasource_ids` empty and record candidates separately.
+- Mark dependent identifier-resolution steps (such as product-name-to-product-ID lookup) as sequential dependencies.
+- Add test cases for omitted date ranges, current-status filters, large result sets, and cases where a period is essential to the requested comparison.
+

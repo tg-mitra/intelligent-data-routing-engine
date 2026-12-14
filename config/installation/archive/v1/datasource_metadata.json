@@ -1,0 +1,65 @@
+
+{
+  "datasource_id": "DS002",
+  "database_name": "sales_db",
+  "schema_version": "1.0",
+  "tables": [
+    {
+      "table_name": "orders",
+      "description": "Contains customer purchase transactions.",
+      "business_terms": [
+        "sales",
+        "purchases",
+        "customer orders",
+        "transactions"
+      ],
+      "primary_key": ["order_id"],
+      "columns": [
+        {
+          "name": "order_id",
+          "data_type": "BIGINT",
+          "description": "Unique order identifier",
+          "business_terms": ["order number"],
+          "sensitivity": "LOW"
+        },
+        {
+          "name": "customer_id",
+          "data_type": "BIGINT",
+          "description": "Identifier of the customer who placed the order",
+          "business_terms": ["buyer", "customer"],
+          "sensitivity": "INTERNAL"
+        },
+        {
+          "name": "product_id",
+          "data_type": "BIGINT",
+          "description": "Identifier of the purchased product",
+          "business_terms": ["product", "item"],
+          "sensitivity": "LOW"
+        },
+        {
+          "name": "order_date",
+          "data_type": "DATETIME",
+          "description": "Date and time of purchase",
+          "business_terms": ["purchase date", "sales date"],
+          "sensitivity": "LOW"
+        },
+        {
+          "name": "total_amount",
+          "data_type": "DECIMAL",
+          "description": "Total order value",
+          "business_terms": ["sales amount", "purchase value"],
+          "sensitivity": "CONFIDENTIAL"
+        }
+      ],
+      "relationships": [
+        {
+          "target_datasource_id": "DS001",
+          "target_table": "customers",
+          "source_column": "customer_id",
+          "target_column": "customer_id",
+          "relationship_type": "MANY_TO_ONE"
+        }
+      ]
+    }
+  ]
+}

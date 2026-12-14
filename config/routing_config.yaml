@@ -1,0 +1,16 @@
+# IDRE routing settings. Applications may override any value.
+# These are business and operational rules. The models never change them.
+policy_version: "1.1"
+
+retrieval:
+  default_page_size: 50
+  max_auto_retrieval_rows: 500
+  max_page_size: 100
+  allow_pagination: true
+  large_result_action: ASK_FOR_FILTER
+  include_total_count: true
+
+missing_scope:
+  # A clear request with no filter or period uses all current data the user may access.
+  default_action: USE_ALL_CURRENT_AUTHORIZED_DATA
+  add_implicit_date_range: false

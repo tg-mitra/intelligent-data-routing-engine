@@ -1,0 +1,121 @@
+{
+  "application_id": "sales_analytics_ai",
+  "datasources": [
+    {
+      "datasource_id": "DS001",
+      "name": "Customer Database",
+      "type": "RDBMS",
+      "engine": "MySQL",
+      "connection_ref": "secrets://sales-ai/customer-db",
+      "database_name": "customer_db",
+      "description": "Stores customer profiles and demographic information.",
+      "capabilities": ["SQL", "FILTER", "JOIN", "AGGREGATION"],
+      "status": "ACTIVE"
+    },
+    {
+      "datasource_id": "DS002",
+      "name": "Sales Database",
+      "type": "RDBMS",
+      "engine": "MySQL",
+      "connection_ref": "secrets://sales-ai/sales-db",
+      "database_name": "sales_db",
+      "description": "Stores sales orders, products and transaction details.",
+      "capabilities": ["SQL", "FILTER", "JOIN", "AGGREGATION"]
+    },
+    {
+      "datasource_id": "DS003",
+      "name": "Finance Database",
+      "type": "RDBMS",
+      "engine": "MySQL",
+      "connection_ref": "secrets://sales-ai/finance-db",
+      "database_name": "finance_db",
+      "description": "Stores invoices, payments and refunds.",
+      "capabilities": ["SQL", "FILTER", "JOIN", "AGGREGATION"]
+    },
+    {
+      "datasource_id": "DS004",
+      "name": "Product Complaints Knowledge Base",
+      "type": "VECTOR_DB",
+      "engine": "Pinecone",
+      "connection_ref": "secrets://sales-ai/product-knowledge",
+      "index_name": "product-complaints",
+      "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+      "description": "Contains product complaints, troubleshooting and support documentation.",
+      "capabilities": ["VECTOR_SEARCH", "METADATA_FILTER"]
+    }
+  ],
+  "entity_statistics": [
+    {
+      "datasource_id": "DS001",
+      "entity": "customers",
+      "approximate_row_count": null,
+      "row_count_last_updated": null,
+      "supports_pagination": true,
+      "supports_count_query": true
+    },
+    {
+      "datasource_id": "DS002",
+      "entity": "products",
+      "approximate_row_count": null,
+      "row_count_last_updated": null,
+      "supports_pagination": true,
+      "supports_count_query": true
+    },
+    {
+      "datasource_id": "DS002",
+      "entity": "orders",
+      "approximate_row_count": null,
+      "row_count_last_updated": null,
+      "supports_pagination": true,
+      "supports_count_query": true
+    },
+    {
+      "datasource_id": "DS002",
+      "entity": "order_items",
+      "approximate_row_count": null,
+      "row_count_last_updated": null,
+      "supports_pagination": true,
+      "supports_count_query": true
+    },
+    {
+      "datasource_id": "DS003",
+      "entity": "invoices",
+      "approximate_row_count": null,
+      "row_count_last_updated": null,
+      "supports_pagination": true,
+      "supports_count_query": true
+    },
+    {
+      "datasource_id": "DS003",
+      "entity": "payments",
+      "approximate_row_count": null,
+      "row_count_last_updated": null,
+      "supports_pagination": true,
+      "supports_count_query": true
+    },
+    {
+      "datasource_id": "DS003",
+      "entity": "refunds",
+      "approximate_row_count": null,
+      "row_count_last_updated": null,
+      "supports_pagination": true,
+      "supports_count_query": true
+    },
+    {
+      "datasource_id": "DS004",
+      "entity": "complaints",
+      "approximate_row_count": null,
+      "row_count_last_updated": null,
+      "supports_pagination": null,
+      "supports_count_query": null
+    },
+    {
+      "datasource_id": "DS004",
+      "entity": "support_documents",
+      "approximate_row_count": null,
+      "row_count_last_updated": null,
+      "supports_pagination": null,
+      "supports_count_query": null
+    }
+  ]
+}
