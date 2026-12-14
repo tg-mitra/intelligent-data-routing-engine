@@ -1,6 +1,6 @@
 # IDRE model plan
 
-Updated 2026-12-14 for the v2 inputs. **Training is on hold** until the schema is verified and the
+Updated 2026-12-14 for the v2 inputs. **Training the engine's own model is on hold** until the schema is verified and the
 labels are reviewed. Label definitions are agreed, and the data loader and untrained router are built. Open issues are in `IDRE_v2_Review_and_Issue_Log.md`.
 
 Scope: build, train and evaluate the routing model for the four registered sources.
@@ -118,6 +118,19 @@ Baselines below come from v1 labels and must be recalculated.
 | Execution mode macro-F1 | >= 0.85 (baseline 0.81) |
 | Unauthorized source in a plan | 0 |
 | Routing time p95 on CPU | <= 500 ms |
+
+### Experimental starter model for Hugging Face, 2026-12-14
+
+A separate source selector was trained so that other projects can fine-tune it on their own sources.
+The router does not use it. It was trained on the development split only, with unreviewed v2 labels
+and v1 source labels, so it does not complete step 6. `scripts/export_huggingface_data.py` writes its
+data files.
+
+| | Exact source set | Macro-F1 | Source recall |
+|---|---|---|---|
+| 5-fold cross-validation by family, development split | 73.1% | 0.911 | 90.4% |
+| Locked test, 83 cases with a source, scored once | 84.3% | 0.943 | 90.4% |
+| Untrained router, same 83 cases | 88.0% | 0.916 | 85.6% |
 
 ### Untrained router, measured on 2026-12-14
 
